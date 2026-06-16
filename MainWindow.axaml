@@ -3,7 +3,6 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="using:RaspberryPhoto.ViewModels"
-        xmlns:mapsui="using:Mapsui.UI.Avalonia"
         mc:Ignorable="d"
         x:Class="RaspberryPhoto.MainWindow"
         x:DataType="vm:MainViewModel"
@@ -18,7 +17,6 @@
   </Window.DataContext>
 
   <Window.Styles>
-    <!-- базовый стиль больших кнопок -->
     <Style Selector="Button">
       <Setter Property="FontSize" Value="22"/>
       <Setter Property="Padding" Value="18,10"/>
@@ -31,7 +29,6 @@
       <Setter Property="CornerRadius" Value="15"/>
     </Style>
 
-    <!-- компактные кнопки в шапке -->
     <Style Selector="Button.TabBtn">
       <Setter Property="FontSize" Value="18"/>
       <Setter Property="Padding" Value="14,6"/>
@@ -47,136 +44,86 @@
     </Style>
   </Window.Styles>
 
-  <Grid RowDefinitions="Auto,*">
+  <Grid>
+    <!-- Preview -->
+    <Image Source="{Binding LiveImage}"
+           Stretch="UniformToFill"
+           HorizontalAlignment="Stretch"
+           VerticalAlignment="Stretch"
+           RenderTransformOrigin="0.5,0.5">
+      <Image.RenderTransform>
+        <RotateTransform Angle="{Binding ImageRotationDeg}" />
+      </Image.RenderTransform>
+    </Image>
 
-    <!-- ===== TOP BAR ===== -->
-    <Border Grid.Row="0" Background="#66000000" Padding="10">
-      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" VerticalAlignment="Center">
-
-        <!-- Переключатели экранов -->
-        <Button Grid.Column="0" Classes="TabBtn" Content="Превью" Click="OnTabPreviewClicked" HorizontalContentAlignment="Center"/>
-        <Button Grid.Column="1" Classes="TabBtn" Content="Фото" Margin="10,0,0,0" Click="OnTabPhotoClicked" HorizontalContentAlignment="Center"/>
-        <Button Grid.Column="2" Classes="TabBtn" Content="Карта" Margin="10,0,0,0" Click="OnTabMapClicked" HorizontalContentAlignment="Center"/>
-
-        <TextBlock Grid.Column="3"
+    <!-- Top bar -->
+    <Border Background="#66000000" Padding="10" VerticalAlignment="Top">
+      <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+        <TextBlock Grid.Column="0"
                    Text="RaspberryPhoto"
                    FontSize="18"
                    FontWeight="Bold"
                    Background="Transparent"
                    VerticalAlignment="Center"
                    HorizontalAlignment="Center"/>
-
-        <!-- Close -->
-        <Button Grid.Column="4"
+        <Button Grid.Column="1"
                 Classes="TabBtn"
                 Content="✕"
                 Click="OnExitClicked"
-                MinWidth="44"
-                MinHeight="44"
-                FontSize="20"
-                Padding="0"
+                MinWidth="44" MinHeight="44"
+                FontSize="20" Padding="0"
                 HorizontalContentAlignment="Center"
-                VerticalContentAlignment="Center"
-                Margin="10,0,0,0"/>
+                VerticalContentAlignment="Center"/>
       </Grid>
     </Border>
 
-    <!-- ===== MAIN CONTENT ===== -->
-    <Grid Grid.Row="1">
+    <!-- Buttons top-left -->
+    <StackPanel Orientation="Horizontal" Spacing="10" Margin="20"
+                HorizontalAlignment="Left" VerticalAlignment="Top">
+      <Button Content="Сделать фото (тест)"
+              Command="{Binding TakeOnceCommand}"
+              IsEnabled="{Binding CanTakeTestPhoto}"
+              HorizontalContentAlignment="Center"/>
+      <Button Content="{Binding StartStopText}"
+              Command="{Binding StartStopCommand}"
+              HorizontalContentAlignment="Center"/>
+    </StackPanel>
 
-      <!-- ================= PREVIEW ================= -->
-      <Grid IsVisible="{Binding IsPreviewVisible}">
-        <Image Source="{Binding LiveImage}"
-               Stretch="UniformToFill"
-               HorizontalAlignment="Stretch"
-               VerticalAlignment="Stretch"
-               RenderTransformOrigin="0.5,0.5">
-          <Image.RenderTransform>
-            <RotateTransform Angle="{Binding ImageRotationDeg}" />
-          </Image.RenderTransform>
-        </Image>
-
-        <!-- Кнопки сверху -->
-        <StackPanel Orientation="Horizontal" Spacing="10" Margin="20"
-                    HorizontalAlignment="Left" VerticalAlignment="Top">
-
-          <Button Content="Сделать фото (тест)"
-                  Command="{Binding TakeOnceCommand}"
-                  IsEnabled="{Binding CanTakeTestPhoto}"
-                  HorizontalContentAlignment="Center"/>
-
-          <Button Content="{Binding StartStopText}"
-                  Command="{Binding StartStopCommand}"
-                  IsEnabled="{Binding CanUseStartStopFromPreview}"
-                  HorizontalContentAlignment="Center"/>
-        </StackPanel>
-
-        <!-- Низ слева -->
-        <StackPanel Orientation="Vertical" Spacing="6" Margin="20"
-                    HorizontalAlignment="Left" VerticalAlignment="Bottom">
-          <Border Background="#80000000" CornerRadius="10" Padding="10,6" Opacity="0.85">
-            <TextBlock Text="{Binding GpsText}" Background="Transparent" Foreground="White" FontWeight="Bold"/>
-          </Border>
-          <Border Background="#80000000" CornerRadius="10" Padding="10,6" Opacity="0.85">
-            <TextBlock Text="{Binding HeadingText}" Background="Transparent" Foreground="White" FontWeight="Bold"/>
-          </Border>
-          <Border Background="#80000000" CornerRadius="10" Padding="10,6" Opacity="0.85">
-            <TextBlock Text="{Binding SpeedText}" Background="Transparent" Foreground="White" FontWeight="Bold"/>
-          </Border>
-        </StackPanel>
-      </Grid>
-
-      <!-- ================= PHOTO ================= -->
-      <Grid IsVisible="{Binding IsPhotoVisible}">
-        <LayoutTransformControl>
-          <LayoutTransformControl.LayoutTransform>
-            <RotateTransform Angle="{Binding ImageRotationDeg}" />
-          </LayoutTransformControl.LayoutTransform>
-          <Image Source="{Binding CurrentImage}"
-                 Stretch="UniformToFill"
-                 HorizontalAlignment="Stretch"
-                 VerticalAlignment="Stretch"/>
-        </LayoutTransformControl>
-      </Grid>
-
-      <!-- ================= MAP ================= -->
-      <Border IsVisible="{Binding IsMapVisible}" CornerRadius="12" BorderThickness="1" Padding="8">
-        <Grid>
-          <mapsui:MapControl x:Name="MapCtrl"/>
-
-          <StackPanel Orientation="Vertical" Spacing="10" Margin="20"
-                      HorizontalAlignment="Right" VerticalAlignment="Top">
-            <Button Content="+" Click="OnZoomInClicked" MinWidth="60" MinHeight="60" FontSize="24"/>
-            <Button Content="-" Click="OnZoomOutClicked" MinWidth="60" MinHeight="60" FontSize="24"/>
-          </StackPanel>
-
-          <Border Background="#80000000"
-                  CornerRadius="14"
-                  Padding="10"
-                  HorizontalAlignment="Center"
-                  VerticalAlignment="Bottom"
-                  Margin="0,0,0,20"
-                  IsVisible="{Binding ShowConfirmStartOnMap}">
-            <Button Content="Подтвердить точку старта"
-                    Command="{Binding StartStopCommand}"
-                    HorizontalContentAlignment="Center"/>
-          </Border>
-        </Grid>
+    <!-- Bottom-left info -->
+    <StackPanel Orientation="Vertical" Spacing="6" Margin="20"
+                HorizontalAlignment="Left" VerticalAlignment="Bottom">
+      <Border Background="#80000000" CornerRadius="10" Padding="10,6" Opacity="0.85">
+        <TextBlock Text="{Binding GpsText}" Background="Transparent" Foreground="White" FontWeight="Bold"/>
       </Border>
-
-      <!-- Индикатор мобильного интернета: низ справа -->
-      <Border Background="#80000000"
-              CornerRadius="10"
-              Padding="10,6"
-              Margin="16"
-              HorizontalAlignment="Right"
-              VerticalAlignment="Bottom">
-        <TextBlock Text="{Binding NetText}"
-                   Foreground="{Binding NetBrush}"
+      <Border Background="#80000000" CornerRadius="10" Padding="10,6" Opacity="0.85">
+        <TextBlock Text="{Binding HeadingText}" Background="Transparent" Foreground="White" FontWeight="Bold"/>
+      </Border>
+      <Border Background="#80000000" CornerRadius="10" Padding="10,6" Opacity="0.85">
+        <TextBlock Text="{Binding SpeedText}" Background="Transparent" Foreground="White" FontWeight="Bold"/>
+      </Border>
+      <Border Background="#80000000" CornerRadius="10" Padding="10,6" Opacity="0.85">
+        <TextBlock Text="{Binding LocationSourceText}"
+                   Foreground="{Binding LocationSourceBrush}"
                    Background="Transparent"
                    FontWeight="Bold"/>
       </Border>
+    </StackPanel>
 
-    </Grid>
+    <!-- Last saved (top-right) -->
+    <Border Background="#80000000"
+            CornerRadius="10" Padding="10,6" Margin="16"
+            HorizontalAlignment="Right" VerticalAlignment="Top">
+      <TextBlock Text="{Binding LastSavedText}"
+                 Background="Transparent" Foreground="White" FontWeight="Bold"/>
+    </Border>
+
+    <!-- Net indicator (bottom-right) -->
+    <Border Background="#80000000"
+            CornerRadius="10" Padding="10,6" Margin="16"
+            HorizontalAlignment="Right" VerticalAlignment="Bottom">
+      <TextBlock Text="{Binding NetText}"
+                 Foreground="{Binding NetBrush}"
+                 Background="Transparent" FontWeight="Bold"/>
+    </Border>
   </Grid>
 </Window>
